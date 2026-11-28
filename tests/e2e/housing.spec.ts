@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 const listing = "20000000-0000-4000-8000-000000000001";
 const sessions = JSON.parse(process.env.HOUSEPLUG_TEST_SESSIONS || "{}");
 test("any signed-in student can submit a priced housing service; contact opens after review", async ({ page }) => {
@@ -618,4 +619,47 @@ test("reviewed guide hub has crawlable guidance without an invented price range"
     "href",
     "https://www.houseplug.ng/guides/uniport-neighbourhood-comparison",
   );
+});
+
+test("location indexing and sitemap react to reviewed inventory, unpublication and expiry", async ({ page }) => {
+  test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("http://127.0.0.1:"), "Disposable local database only");
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  const now = new Date();
+  const current = {
+    legacy_inventory: false, price_basis: "per_room", rent_term_months: 12,
+    fees_complete: true, fee_items: [], last_fee_verified_at: now.toISOString(),
+    price_verified_by: "10000000-0000-4000-8000-000000000004",
+    last_confirmed_at: now.toISOString(),
+    availability_expires_at: new Date(now.getTime() + 14 * 86400000).toISOString(),
+  };
+  const one = await db.from("listings").update(current).eq("id", listing);
+  expect(one.error).toBeNull();
+  await page.goto("/university/uniport");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain("/university/uniport</loc>");
+
+  const secondId = "20000000-0000-4000-8000-000000000006";
+  const two = await db.from("listings").insert({
+    ...current, id: secondId, landlord_id: "10000000-0000-4000-8000-000000000003",
+    title: "Second reviewed fixture", price_yearly: 260000, area: "Aluu", university: "uniport",
+    status: "active", availability_state: "active", whatsapp_number: "08012345678",
+  });
+  expect(two.error).toBeNull();
+  await page.goto("/university/uniport");
+  await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
+  await page.goto("/university/uniport/aluu");
+  await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
+  expect(await (await page.request.get("/sitemap.xml")).text()).toContain("/university/uniport/aluu</loc>");
+
+  const unpublished = await db.from("listings").update({ status: "unavailable", availability_state: "paused" }).eq("id", secondId);
+  expect(unpublished.error).toBeNull();
+  await page.goto("/university/uniport");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain("/university/uniport</loc>");
+
+  const expired = await db.from("listings").update({ availability_expires_at: new Date(now.getTime() - 1000).toISOString() }).eq("id", listing);
+  expect(expired.error).toBeNull();
+  await page.goto("/university/uniport");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain("/university/uniport</loc>");
 });

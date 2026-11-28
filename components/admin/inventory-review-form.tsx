@@ -52,6 +52,10 @@ export function InventoryReviewForm({ listing }: { listing: Listing }) {
       }}
     >
       <h2 className="font-bold text-xl">{listing.title}</h2>
+      <p className="text-sm text-gray-700">
+        Recorded rent: ₦{listing.price_yearly.toLocaleString("en-NG")}. Check it against the advertiser&apos;s current offer before confirming costs.
+        If the rent is wrong, ask the advertiser to correct the listing before this review.
+      </p>
       <p>
         Review scope is specific to this property. Do not infer physical
         inspection from advertiser identity.

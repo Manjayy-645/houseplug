@@ -5,7 +5,7 @@ import type { Listing } from "@/types";
 import {
   isNeighborhoodIndexable,
   isStateIndexable,
-  isUniversityIndexable,
+  isUniversityInventoryIndexable,
   listingMatchesLocation,
   neighborhoods,
   states,
@@ -23,11 +23,18 @@ export async function loadLocationListings(
 ): Promise<{ listings: Listing[]; count: number; confirmedCount: number; error: boolean }> {
   let displayQuery = inventoryQuery()
     .eq("university", university.campusId)
-    .order("last_confirmed_at", { ascending: false })
+    .neq("whatsapp_number", "")
+    .order("last_confirmed_at", { ascending: false, nullsFirst: false })
     .limit(limit);
   let confirmedQuery = inventoryQuery()
     .eq("university", university.campusId)
     .eq("legacy_inventory", false)
+    .eq("fees_complete", true)
+    .not("total_initial_payment", "is", null)
+    .not("last_fee_verified_at", "is", null)
+    .not("price_verified_by", "is", null)
+    .neq("price_basis", "unconfirmed")
+    .not("rent_term_months", "is", null)
     .neq("whatsapp_number", "")
     .limit(1);
   if (neighborhood) {
@@ -60,7 +67,7 @@ export const loadLocationSnapshot = cache(async () => {
   );
   const qualifyingUniversities = results.filter(
     ({ university, inventory }) =>
-      !inventory.error && isUniversityIndexable(university, inventory.confirmedCount),
+      isUniversityInventoryIndexable(university, inventory),
   );
   const qualifyingStates = states.filter((state) =>
     isStateIndexable(
@@ -84,9 +91,7 @@ export const loadNeighborhoodSnapshot = cache(
       loadLocationListings(university, undefined, 1),
       loadLocationListings(university, neighborhood),
     ]);
-    const parentIndexable =
-      !campusInventory.error &&
-      isUniversityIndexable(university, campusInventory.confirmedCount);
+    const parentIndexable = isUniversityInventoryIndexable(university, campusInventory);
     return {
       university,
       neighborhood,

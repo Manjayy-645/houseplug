@@ -9,7 +9,7 @@ export default async function Page() {
     .from("listings")
     .select("*")
     .order("created_at", { ascending: false })
-    .limit(50);
+    .limit(200);
   return (
     <main className="space-y-6">
       <h1 className="text-3xl font-bold">Inventory truth review</h1>

@@ -4,7 +4,7 @@ import { LocationPage } from "@/components/seo/location-page";
 import {
   campusName,
   isNeighborhoodIndexable,
-  isUniversityIndexable,
+  isUniversityInventoryIndexable,
   neighborhoods,
   stateBySlug,
   universityBySlug,
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Student Accommodation near ${name}`,
     description: `Compare student housing listings associated with ${name}. Review each room's listed rent, mandatory fees and availability, then contact the agent directly.`,
     alternates: { canonical: siteUrl(`/university/${university.slug}`) },
-    robots: { index: !inventory.error && isUniversityIndexable(university, inventory.confirmedCount), follow: true },
+    robots: { index: isUniversityInventoryIndexable(university, inventory), follow: true },
   };
 }
 
@@ -36,7 +36,7 @@ export default async function UniversityPage({ params }: Props) {
     permanentRedirect(`/university/${university.slug}`);
   const inventory = await loadLocationListings(university);
   const state = stateBySlug(university.stateSlug)!;
-  const parentIndexable = !inventory.error && isUniversityIndexable(university, inventory.confirmedCount);
+  const parentIndexable = isUniversityInventoryIndexable(university, inventory);
   const linkedNeighborhoods = await Promise.all(
     neighborhoods
       .filter((n) => n.universitySlug === university.slug && n.editorial.approved)

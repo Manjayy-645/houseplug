@@ -16,6 +16,8 @@ export type HousingTruth = {
   price_basis?: "unconfirmed" | "per_bed" | "per_room" | "per_unit";
   rent_term_months?: number | null;
   last_fee_verified_at?: string | null;
+  price_verified_by?: string | null;
+  whatsapp_number?: string | null;
   total_initial_payment?: number | null;
   sharing_allowed?: boolean;
   occupancy?: number;
@@ -72,6 +74,15 @@ export function currentAvailability(
     checked <= now &&
     expiry > now
   );
+}
+export function locationSeoReviewReason(listing: HousingTruth, now = Date.now()): string | null {
+  if (!currentAvailability(listing, now)) return "Availability needs reconfirmation or has expired.";
+  if (!listing.whatsapp_number?.trim()) return "A listing WhatsApp number is needed for direct contact.";
+  if (listing.legacy_inventory || !listing.last_fee_verified_at || !listing.price_verified_by ||
+      !listing.fees_complete || moveInTotal(listing) === null ||
+      !listing.price_basis || listing.price_basis === "unconfirmed" || !listing.rent_term_months)
+    return "Rent basis, term and mandatory fees need HousePlug review.";
+  return null;
 }
 export function publicContactAvailable(listing: HousingTruth, now = Date.now()): boolean {
   return currentAvailability(listing, now) || (
