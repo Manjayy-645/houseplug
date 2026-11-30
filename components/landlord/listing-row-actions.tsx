@@ -25,6 +25,7 @@ export function ListingRowActions({
   const toggleAvailability = async () => {
     if (isToggling) return;
     const newStatus = status === "active" ? "unavailable" : "active";
+    if (newStatus === "active" && !window.confirm("Confirm you checked this room's availability with the advertiser today. This records availability for 14 days; it does not verify rent or fees.")) return;
     setIsToggling(true);
     try {
       const response = await fetch(
@@ -73,6 +74,7 @@ export function ListingRowActions({
         <button
           disabled={isToggling}
           onClick={async () => {
+            if (!window.confirm("Confirm you checked this room's availability with the advertiser today. This records availability for 14 days; it does not verify rent or fees.")) return;
             setIsToggling(true);
             try {
               const r = await fetch(
@@ -93,7 +95,7 @@ export function ListingRowActions({
           }}
           className="border rounded-lg p-3 text-xs"
         >
-          Reconfirm availability
+          Confirm availability (14 days)
         </button>
       )}
       {/* Availability toggle — freely switch between active and unavailable */}

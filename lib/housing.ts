@@ -16,6 +16,8 @@ export type HousingTruth = {
   price_basis?: "unconfirmed" | "per_bed" | "per_room" | "per_unit";
   rent_term_months?: number | null;
   last_fee_verified_at?: string | null;
+  price_verified_by?: string | null;
+  whatsapp_number?: string | null;
   total_initial_payment?: number | null;
   sharing_allowed?: boolean;
   occupancy?: number;
@@ -28,6 +30,8 @@ export type HousingTruth = {
   physically_inspected_at?: string | null;
   evidence_expires_at?: string | null;
 };
+export const INCOMPLETE_COST_DISCLOSURE =
+  "Price advertised by agent. Additional fees may apply. Confirm the full cost directly with the agent.";
 export function moveInTotal(listing: HousingTruth): number | null {
   if (
     !listing.fees_complete ||
@@ -47,6 +51,11 @@ export function moveInTotal(listing: HousingTruth): number | null {
     total += fee.amount;
   }
   return Number.isSafeInteger(total) ? total : null;
+}
+export function advertisedFirstPaymentEstimate(listing: HousingTruth): number | null {
+  if (!listing.price_basis || listing.price_basis === "unconfirmed" || !listing.rent_term_months)
+    return null;
+  return moveInTotal(listing);
 }
 export function sharingEligible(listing: HousingTruth, people = 2): boolean {
   return (
@@ -72,6 +81,13 @@ export function currentAvailability(
     checked <= now &&
     expiry > now
   );
+}
+export function locationSeoAvailabilityReason(listing: HousingTruth, now = Date.now()): string | null {
+  if (listing.status !== "active" || listing.availability_state !== "active")
+    return "Listing must be active and available before location discovery.";
+  if (!currentAvailability(listing, now)) return "Availability needs reconfirmation or has expired.";
+  if (!listing.whatsapp_number?.trim()) return "A listing WhatsApp number is needed for direct contact.";
+  return null;
 }
 export function publicContactAvailable(listing: HousingTruth, now = Date.now()): boolean {
   return currentAvailability(listing, now) || (

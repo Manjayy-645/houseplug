@@ -2,13 +2,14 @@ import { featureFlags } from "@/lib/feature-flags";
 import Link from "next/link";
 import type { Listing } from "@/types";
 import {
-  moveInTotal,
+  advertisedFirstPaymentEstimate,
+  INCOMPLETE_COST_DISCLOSURE,
   sharingEligible,
   verificationLabels,
 } from "@/lib/housing";
 import { formatNaira } from "@/lib/utils";
 export function ListingTruthPanel({ listing }: { listing: Listing }) {
-  const total = moveInTotal(listing);
+  const total = advertisedFirstPaymentEstimate(listing);
   return (
     <section
       className="rounded-2xl border bg-white p-5 my-4 space-y-3"
@@ -16,7 +17,7 @@ export function ListingTruthPanel({ listing }: { listing: Listing }) {
     >
       <h2 className="text-xl font-bold">Know the costs before you inspect</h2>
       <p>
-        Listed rent: <strong>{formatNaira(listing.price_yearly)}</strong>
+        Agent-advertised rent: <strong>{formatNaira(listing.price_yearly)}</strong>
       </p>
       <p>
         Price basis and term: {listing.price_basis === "per_bed" ? "per bed" : listing.price_basis === "per_room" ? "per room" : listing.price_basis === "per_unit" ? "whole unit" : "not yet confirmed"}
@@ -34,8 +35,13 @@ export function ListingTruthPanel({ listing }: { listing: Listing }) {
         </p>
       ))}
       <p className="font-bold">
-        Initial housing payment:{" "}
-        {total === null ? "total not yet confirmed" : formatNaira(total)}
+        Advertised first-payment estimate:{" "}
+        {total === null ? "not available" : formatNaira(total)}
+      </p>
+      <p className="text-sm text-amber-900">
+        {total === null
+          ? INCOMPLETE_COST_DISCLOSURE
+          : "This estimate uses advertised amounts. HousePlug does not guarantee the final rental cost or handle payments. Confirm all charges directly with the agent."}
       </p>
       <p>
         Annual renewal rent:{" "}
@@ -44,10 +50,10 @@ export function ListingTruthPanel({ listing }: { listing: Listing }) {
           : formatNaira(listing.renewal_amount)}
       </p>
       <p>
-        Fees last reviewed:{" "}
+        Fee disclosure last reviewed on HousePlug:{" "}
         {listing.last_fee_verified_at
           ? new Date(listing.last_fee_verified_at).toLocaleDateString("en-NG")
-          : "not yet confirmed"}
+          : "no review recorded"}
       </p>
       <p className="text-sm">
         Optional inspection charges are separate. Confirm all fees and refund
@@ -61,8 +67,8 @@ export function ListingTruthPanel({ listing }: { listing: Listing }) {
       <p>
         Availability:{" "}
         {listing.last_confirmed_at
-          ? `last checked ${new Date(listing.last_confirmed_at).toLocaleDateString("en-NG")}`
-          : "not yet confirmed"}
+          ? `agent updated ${new Date(listing.last_confirmed_at).toLocaleDateString("en-NG")}`
+          : "no recent agent update recorded"}
       </p>
       <p>
         Property checks:{" "}

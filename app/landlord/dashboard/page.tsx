@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Lock, Star, ShieldAlert, X, Share2, PartyPopper, Sparkles, Clock, Crown, Phone, Eye, User, ShieldCheck, CheckCircle2, AlertCircle, BarChart3, Building2, MousePointerClick, ArrowRight } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { formatNaira } from "@/lib/utils"
+import { locationSeoAvailabilityReason } from "@/lib/housing"
 import { ListingRowActions } from "@/components/landlord/listing-row-actions"
 import { ListingAppealActions } from "@/components/landlord/listing-appeal-actions"
 import type { Listing, Review } from "@/types"
@@ -360,6 +361,12 @@ export default async function LandlordDashboardPage({ searchParams }: { searchPa
                       </p>
                       <p className="text-[11px] text-gray-500 mt-0.5">
                         {listing.views_count ?? 0} views · {listing.whatsapp_clicks ?? 0} WhatsApp clicks
+                      </p>
+                      <p className="mt-1 text-[11px] text-amber-800">
+                        {locationSeoAvailabilityReason(listing) ?? "Agent-reported availability is current for location discovery."}
+                        {listing.availability_expires_at
+                          ? ` Availability update expires ${new Date(listing.availability_expires_at).toLocaleDateString("en-NG")}.`
+                          : ""}
                       </p>
                     </div>
                   </div>

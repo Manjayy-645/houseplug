@@ -1,6 +1,6 @@
 import { publicListing } from "@/lib/public-listing";
 import Link from "next/link";
-import { sharingEligible, publicContactAvailable } from "@/lib/housing";
+import { sharingEligible, publicContactAvailable, currentAvailability } from "@/lib/housing";
 import { ListingTruthPanel } from "@/components/listing/truth-panel";
 import { Star, Flame, Users, Info, Check, EyeOff } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -336,10 +336,17 @@ export default async function ListingDetailPage({
         title={listing.title}
         description={listing.description}
         priceYearly={listing.price_yearly}
+        priceBasis={listing.price_basis}
+        showAnnualOffer={
+          listing.rent_term_months === 12 &&
+          Boolean(listing.price_basis && listing.price_basis !== "unconfirmed") &&
+          publicContactAvailable(listing)
+        }
         roomType={formatRoomType(listing.room_type)}
         address={listing.address}
         area={listing.area}
         university={campusName}
+        state={UNIVERSITIES.find((u) => u.id === listing.university)?.state}
         photos={listing.photos}
         amenities={listing.amenities}
         createdAt={listing.created_at}
@@ -454,9 +461,11 @@ export default async function ListingDetailPage({
                 )}
               </div>
               <div className="sm:mt-2">
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100">
-                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Availability confirmed
+                <span className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold ${currentAvailability(listing) ? "border-emerald-100 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-900"}`}>
+                  <div className={`h-1.5 w-1.5 rounded-full ${currentAvailability(listing) ? "bg-emerald-500" : "bg-amber-500"}`} />
+                  {currentAvailability(listing)
+                    ? "Agent reports available"
+                    : "Availability not recently updated"}
                 </span>
               </div>
             </div>
