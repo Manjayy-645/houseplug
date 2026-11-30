@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { sharingEligible, moveInTotal } from "@/lib/housing";
+import { sharingEligible, advertisedFirstPaymentEstimate, INCOMPLETE_COST_DISCLOSURE } from "@/lib/housing";
 import Image from "next/image";
 import {
   BadgeCheck,
@@ -35,6 +35,7 @@ export function ListingCard({ listing, index = 1 }: ListingCardProps) {
   const videoUrl = listing.video_url;
   const isVerified = listing.landlord?.verification_status === "verified";
   const isFeatured = listing.is_featured;
+  const advertisedPaymentEstimate = advertisedFirstPaymentEstimate(listing);
 
   const reviews = listing.reviews ?? [];
   const reviewCount = reviews.length;
@@ -163,16 +164,17 @@ export function ListingCard({ listing, index = 1 }: ListingCardProps) {
             </p>
           )}
           <p className="text-xs text-gray-600">
-            Move-in total:{" "}
-            {moveInTotal(listing) === null
-              ? "not yet confirmed"
-              : formatNaira(moveInTotal(listing)!)}
+            Advertised first-payment estimate:{" "}
+            {advertisedPaymentEstimate === null
+              ? "not available"
+              : formatNaira(advertisedPaymentEstimate)}
           </p>
+          {advertisedPaymentEstimate === null && <p className="text-xs text-amber-900">{INCOMPLETE_COST_DISCLOSURE}</p>}
           <p className="text-xs text-gray-600">
-            Availability checked:{" "}
+            Agent availability update:{" "}
             {listing.last_confirmed_at
               ? new Date(listing.last_confirmed_at).toLocaleDateString("en-NG")
-              : "not yet confirmed"}
+              : "not recorded"}
           </p>
         </Link>
 

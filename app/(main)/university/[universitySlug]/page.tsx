@@ -59,7 +59,7 @@ export default async function UniversityPage({ params }: Props) {
       ]}
       related={linkedNeighborhoods
         .filter(({ neighborhood, inventory }) =>
-          !inventory.error && isNeighborhoodIndexable(neighborhood, inventory.confirmedCount, parentIndexable),
+          !inventory.error && isNeighborhoodIndexable(neighborhood, inventory.availableCount, parentIndexable),
         )
         .map(({ neighborhood }) => ({
           href: `/university/${university.slug}/${neighborhood.slug}`,

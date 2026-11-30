@@ -28,6 +28,7 @@ test("legacy room stays discoverable with its listed rent and direct agent conta
   await page.goto("/listing/20000000-0000-4000-8000-000000000005");
   await expect(page.getByText("₦85,000").first()).toBeVisible();
   await expect(page.getByText(/not yet confirmed/i).first()).toBeVisible();
+  await expect(page.getByText("Price advertised by agent. Additional fees may apply. Confirm the full cost directly with the agent.").first()).toBeVisible();
   const link = page.getByRole("link", { name: "Chat With Agent on WhatsApp" }).first();
   await expect(link).toBeVisible();
   expect(await link.getAttribute("href")).toContain("wa.me/2348012345678");
@@ -68,7 +69,7 @@ test("mobile homepage has exact positioning, honest totals, accessible search an
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
-    await expect(page.getByText("Move-in total: ₦400,000")).toBeVisible();
+    await expect(page.getByText("Advertised first-payment estimate: ₦400,000")).toBeVisible();
     await expect(page.getByText("500+ Verified Listings")).toHaveCount(0);
     if (width < 768)
       await expect(
@@ -157,7 +158,7 @@ test("restored hero search preserves campus, area, room type and total-budget fi
     room_type: "self_con",
     max_total: "450000",
   });
-  await expect(page.getByText("Move-in total: ₦400,000")).toBeVisible();
+  await expect(page.getByText("Advertised first-payment estimate: ₦400,000")).toBeVisible();
 });
 test("total budget filtering, single occupancy and no synthetic inventory", async ({
   page,
@@ -167,10 +168,10 @@ test("total budget filtering, single occupancy and no synthetic inventory", asyn
     page.getByText("No confirmed rooms match these filters.", { exact: false }),
   ).toBeVisible();
   await page.goto("/browse?university=uniport&max_total=450000");
-  await expect(page.getByText("Move-in total: ₦400,000")).toBeVisible();
+  await expect(page.getByText("Advertised first-payment estimate: ₦400,000")).toBeVisible();
   await page.goto(`/listing/${listing}`);
   await expect(
-    page.getByText("Initial housing payment: ₦400,000").first(),
+    page.getByText("Advertised first-payment estimate: ₦400,000").first(),
   ).toBeVisible();
   await expect(page.getByText("Split:", { exact: false })).toHaveCount(0);
   await expect(page.getByText("Private fixture address")).toHaveCount(0);
@@ -621,14 +622,14 @@ test("reviewed guide hub has crawlable guidance without an invented price range"
   );
 });
 
-test("location indexing and sitemap react to reviewed inventory, unpublication and expiry", async ({ page }) => {
+test("location indexing uses agent availability without financial review and reacts to expiry", async ({ page }) => {
   test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("http://127.0.0.1:"), "Disposable local database only");
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
   const now = new Date();
   const current = {
-    legacy_inventory: false, price_basis: "per_room", rent_term_months: 12,
-    fees_complete: true, fee_items: [], last_fee_verified_at: now.toISOString(),
-    price_verified_by: "10000000-0000-4000-8000-000000000004",
+    legacy_inventory: false, price_basis: "unconfirmed", rent_term_months: null,
+    fees_complete: false, fee_items: [], last_fee_verified_at: null,
+    price_verified_by: null,
     last_confirmed_at: now.toISOString(),
     availability_expires_at: new Date(now.getTime() + 14 * 86400000).toISOString(),
   };
@@ -641,12 +642,13 @@ test("location indexing and sitemap react to reviewed inventory, unpublication a
   const secondId = "20000000-0000-4000-8000-000000000006";
   const two = await db.from("listings").insert({
     ...current, id: secondId, landlord_id: "10000000-0000-4000-8000-000000000003",
-    title: "Second reviewed fixture", price_yearly: 260000, area: "Aluu", university: "uniport",
+    title: "Second agent-advertised fixture", price_yearly: 260000, area: "Aluu", university: "uniport",
     status: "active", availability_state: "active", whatsapp_number: "08012345678",
   });
   expect(two.error).toBeNull();
   await page.goto("/university/uniport");
   await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
+  await expect(page.getByText("Price advertised by agent. Additional fees may apply. Confirm the full cost directly with the agent.").first()).toBeVisible();
   await page.goto("/university/uniport/aluu");
   await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
   expect(await (await page.request.get("/sitemap.xml")).text()).toContain("/university/uniport/aluu</loc>");

@@ -14,34 +14,28 @@ import {
   type UniversityLocation,
 } from "@/lib/seo-locations";
 
-// Display active advertised rooms with their existing truth disclosures, but
-// qualify a page for indexing only using explicitly reconfirmed inventory.
+// Display advertised rooms with their existing disclosures. Indexing also
+// requires a recent agent-supplied availability update, not a cost review.
 export async function loadLocationListings(
   university: UniversityLocation,
   neighborhood?: NeighborhoodLocation,
   limit = 12,
-): Promise<{ listings: Listing[]; count: number; confirmedCount: number; error: boolean }> {
+): Promise<{ listings: Listing[]; count: number; availableCount: number; error: boolean }> {
   let displayQuery = inventoryQuery()
     .eq("university", university.campusId)
     .neq("whatsapp_number", "")
     .order("last_confirmed_at", { ascending: false, nullsFirst: false })
     .limit(limit);
-  let confirmedQuery = inventoryQuery()
+  let availableQuery = inventoryQuery()
     .eq("university", university.campusId)
-    .eq("legacy_inventory", false)
-    .eq("fees_complete", true)
-    .not("total_initial_payment", "is", null)
-    .not("last_fee_verified_at", "is", null)
-    .not("price_verified_by", "is", null)
-    .neq("price_basis", "unconfirmed")
-    .not("rent_term_months", "is", null)
+    .not("last_confirmed_at", "is", null)
     .neq("whatsapp_number", "")
     .limit(1);
   if (neighborhood) {
     displayQuery = displayQuery.ilike("area", neighborhood.listingArea);
-    confirmedQuery = confirmedQuery.ilike("area", neighborhood.listingArea);
+    availableQuery = availableQuery.ilike("area", neighborhood.listingArea);
   }
-  const [display, confirmed] = await Promise.all([displayQuery, confirmedQuery]);
+  const [display, available] = await Promise.all([displayQuery, availableQuery]);
   return {
     listings: display.error
       ? []
@@ -49,8 +43,8 @@ export async function loadLocationListings(
           listingMatchesLocation(listing, university, neighborhood),
         ),
     count: display.error ? 0 : (display.count ?? 0),
-    confirmedCount: confirmed.error ? 0 : (confirmed.count ?? 0),
-    error: Boolean(display.error || confirmed.error),
+    availableCount: available.error ? 0 : (available.count ?? 0),
+    error: Boolean(display.error || available.error),
   };
 }
 
@@ -98,7 +92,7 @@ export const loadNeighborhoodSnapshot = cache(
       inventory,
       indexable:
         !inventory.error &&
-        isNeighborhoodIndexable(neighborhood, inventory.confirmedCount, parentIndexable),
+        isNeighborhoodIndexable(neighborhood, inventory.availableCount, parentIndexable),
     };
   },
 );

@@ -252,8 +252,8 @@ export function listingMatchesLocation(
 export const MIN_LOCATION_LISTINGS = 2;
 export const isUniversityIndexable = (u: UniversityLocation, count: number) =>
   u.editorial.approved && Boolean(u.editorial.reviewedAt && u.editorial.intro && u.editorial.advice) && count >= MIN_LOCATION_LISTINGS;
-export const isUniversityInventoryIndexable = (u: UniversityLocation, inventory: { error: boolean; confirmedCount: number }) =>
-  !inventory.error && isUniversityIndexable(u, inventory.confirmedCount);
+export const isUniversityInventoryIndexable = (u: UniversityLocation, inventory: { error: boolean; availableCount: number }) =>
+  !inventory.error && isUniversityIndexable(u, inventory.availableCount);
 export const isNeighborhoodIndexable = (n: NeighborhoodLocation, count: number, parentIndexable: boolean) =>
   parentIndexable && n.editorial.approved && Boolean(n.editorial.reviewedAt && n.editorial.intro && n.editorial.advice) && count >= MIN_LOCATION_LISTINGS;
 export const isStateIndexable = (state: StateLocation, qualifyingCampuses: number) =>

@@ -1,19 +1,19 @@
-# National SEO release review — 28 November 2026
+# National SEO release review — updated 30 November 2026
 
 ## Readiness
 
 | Check | Result | Evidence or action |
 | --- | --- | --- |
 | Existing listing and WhatsApp routes preserved | PASS | SEO routes reuse existing listing cards and link to unchanged `/listing/[id]`; direct WhatsApp E2E checks run. |
-| Availability-only confirmation cannot qualify SEO pages | PASS | SEO count also requires admin-reviewed rent basis, term, fees and first-payment total. |
+| Agent availability can qualify SEO pages without cost review | PASS | SEO counts current agent-supplied availability on active, contactable listings; no financial-review fields are used. |
 | Location URLs, canonicals and sitemap use the same threshold | PASS | Dynamic pages and sitemap call the same location snapshot and qualification predicates. |
 | Preview pages protected | PASS | Preview robots disallows crawling and Vercel preview responses set `X-Robots-Tag: noindex`. |
 | Production host | PASS | Canonicals and sitemap use `https://www.houseplug.ng`. |
-| Live location activation | FAIL | No active inventory currently has a recorded, unexpired availability confirmation and complete cost review. No records were changed. |
+| Live location activation | FAIL | A 30 November read-only check found 68 active advertised UNIPORT rows and two RSU rows, with zero current agent availability updates. No records were changed. |
 | New-campus editorial approval | FAIL | RSU, IAUE, KenPoly and all campuses outside Rivers are intentionally unpublished. |
 | Full area normalization | FAIL | Ten active rows have area labels outside the three approved UNIPORT neighbourhoods; human review is needed. |
 
-The code path for a database fetch error is fail closed: it sets the confirmed count to zero, excludes the location from the snapshot and sitemap, and emits noindex metadata. A unit test covers the error flag; a live database outage was not induced. The sitemap route is dynamic, and the disposable browser test observes URL insertion at two reviewed rooms and removal after unpublication and expiry on subsequent requests.
+The code path for a database fetch error is fail closed: it sets the eligible count to zero, excludes the location from the snapshot and sitemap, and emits noindex metadata. A unit test covers the error flag; a live database outage was not induced. The sitemap route is dynamic, and the disposable browser test observes URL insertion at two agent-updated rooms with incomplete costs, then removal after unpublication and expiry on subsequent requests.
 
 These FAIL entries block location-page indexing, not the existing browse and direct-contact product. Review the latest CI run and screenshot artifact before merging.
 
@@ -21,7 +21,7 @@ These FAIL entries block location-page indexing, not the existing browse and dir
 
 | University | Active advertised rows | Approved editorial | Currently qualifying rows | Initial result |
 | --- | ---: | --- | ---: | --- |
-| UNIPORT | 68 | Yes | 0 | Page available, `noindex`; absent from sitemap. Requires two reviewed, current, contactable rooms. |
+| UNIPORT | 68 | Yes | 0 | Page available, `noindex`; absent from sitemap. Requires two active, contactable rooms with current agent availability updates. |
 | RSU | 2 | No | 0 | New university route 404; legacy campus route remains noindex. |
 | IAUE | 0 | No | 0 | New route 404; legacy campus route remains noindex. |
 | KenPoly | 0 | No | 0 | New route 404; legacy campus route remains noindex. |
@@ -31,13 +31,13 @@ Approved UNIPORT neighbourhoods Aluu, Choba and Alakahia each have zero currentl
 
 ## Reconfirmation operations
 
-1. Agent or landlord checks the room with its advertiser, then uses **Confirm availability (14 days)** on their own approved listing. The server authenticates the role and owner; the database RPC writes `last_confirmed_at` and `availability_expires_at`. This is an advertiser availability statement, not a fee or inspection review.
-2. Owner corrects stale rent, area and other listing details through the existing edit form. Material edits return the listing to review and clear fee review evidence. Do not reuse the old date after a material edit.
-3. Admin opens **Inventory truth review**, compares the recorded rent with the advertiser's offer, records rent basis and term, itemizes every mandatory fee, and supplies a private evidence reference and source. The guarded RPC sets `last_fee_verified_at` and `price_verified_by` only after a valid review; `total_initial_payment` is computed by the database.
-4. The dashboard shows whether availability or cost review is missing. Reconfirm availability before its expiry. Once two listings on an approved campus satisfy both checks and have listing WhatsApp contacts, the university route can index at request time. A neighbourhood additionally needs two such listings in the exact recorded area.
-5. Check page robots, canonical and sitemap after each activation or expiry. Do not change dates manually or infer evidence from the advertiser's verbal claim.
+1. The agent or landlord checks their room's availability, then uses **Confirm availability (14 days)** on their own approved listing. The server authenticates the role and owner; the database RPC writes `last_confirmed_at` and `availability_expires_at`. This is an advertiser statement, not an inspection or independent check.
+2. The owner corrects stale rent, area and other listing details through the existing edit form. Material edits return the listing to moderation. Optional cost-review records remain stored and do not control SEO indexing.
+3. The dashboard shows whether availability is current and whether the listing has a WhatsApp contact. No recurring fee form or HousePlug financial review is required for routine SEO activation.
+4. Once two listings on an approved campus are active, contactable and have current agent availability updates, the university route can index at request time. A neighbourhood additionally needs two such listings in the exact recorded area.
+5. Check page robots, canonical and sitemap after activation or expiry. Do not change dates manually or present an agent statement as an independent property check.
 
-The admin review page currently loads 200 rows, sufficient for this 70-row inventory. It needs pagination when that cap is approached. The admin review form records the existing rent amount, so corrections must be made through the listing edit/review process before approval.
+The existing admin review page remains available for moderation and optional evidence recording. It is not a financial-verification step for SEO. Its 200-row cap needs pagination when inventory grows.
 
 ## Area-value audit (read-only)
 
@@ -75,4 +75,4 @@ No production data, security policy or schema was modified for this review.
 
 ## Verification
 
-Local checks: `npm test` passed 46 tests, `npm run lint` passed with the existing header avatar image warning, `npm run typecheck` passed, and `npm run test:db` passed. The disposable Postgres/PostgREST end-to-end run passed 14 browser tests and built the production app. A standalone `npm run build` without Supabase environment values failed while prerendering `/login` and `/signup`; those values are absent from this workspace. The harness build passed with local test credentials. GitHub Actions must pass the final pushed commit before merge review.
+The business-model correction passed 46 unit tests, TypeScript, lint (with existing image warnings), database tests and 14 disposable Postgres/PostgREST browser tests. The browser harness runs a production build with local test credentials. A standalone `npm run build` without Supabase environment values failed while prerendering `/login` and `/signup`; no production secrets were used. GitHub Actions must pass the final pushed commit before merge review.

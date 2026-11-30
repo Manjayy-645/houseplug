@@ -1,6 +1,6 @@
 "use client";
 
-import { moveInTotal, sharingEligible } from "@/lib/housing";
+import { advertisedFirstPaymentEstimate, sharingEligible, INCOMPLETE_COST_DISCLOSURE } from "@/lib/housing";
 import { useMemo, useState } from "react";
 import { ShieldCheck, Phone, ShieldAlert, Users } from "lucide-react";
 import type { Listing } from "@/types";
@@ -27,7 +27,7 @@ export default function ContactCard({ listing }: ContactCardProps) {
   const [showPhone, setShowPhone] = useState(false);
 
   const revealedPhone = listing.phone_number || listing.whatsapp_number || "";
-  const total = moveInTotal(listing);
+  const total = advertisedFirstPaymentEstimate(listing);
   const isVerified = listing.landlord?.verification_status === "verified";
   const rentTerm = listing.rent_term_months
     ? `for ${listing.rent_term_months} months`
@@ -90,9 +90,10 @@ export default function ContactCard({ listing }: ContactCardProps) {
           </div>
 
           <p className="text-sm text-gray-700">
-            Initial housing payment:{" "}
-            {total === null ? "total not yet confirmed" : formatNaira(total)}
+            Advertised first-payment estimate:{" "}
+            {total === null ? "not available" : formatNaira(total)}
           </p>
+          {total === null && <p className="text-xs text-amber-900">{INCOMPLETE_COST_DISCLOSURE}</p>}
           {/* Roommate Split Callout */}
           {sharingEligible(listing) && (
             <a
@@ -210,9 +211,10 @@ export default function ContactCard({ listing }: ContactCardProps) {
         </div>
 
         <p className="text-sm text-gray-700">
-          Initial housing payment:{" "}
-          {total === null ? "total not yet confirmed" : formatNaira(total)}
+          Advertised first-payment estimate:{" "}
+          {total === null ? "not available" : formatNaira(total)}
         </p>
+        {total === null && <p className="text-xs text-amber-900">{INCOMPLETE_COST_DISCLOSURE}</p>}
         {/* Roommate Split Callout */}
         {sharingEligible(listing) && (
           <a
