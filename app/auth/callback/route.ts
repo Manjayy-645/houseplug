@@ -5,9 +5,11 @@ import { cookies } from "next/headers";
 import { grantTrialToNewUser } from "@/lib/billing";
 import { sendWelcomeEmail, notifyAdminNewUser } from "@/lib/email";
 import { safeReturnPath } from "@/lib/safe-return";
+import { getCanonicalOrigin } from "@/lib/utils";
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = getCanonicalOrigin(request.url);
   const code = searchParams.get("code");
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type");

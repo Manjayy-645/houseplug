@@ -66,6 +66,74 @@ export function getInitials(name: string): string {
     .slice(0, 2);
 }
 
+export const CANONICAL_APP_URL = SITE_URL
+
+function isVercelHost(urlOrHost: string): boolean {
+  try {
+    const hostname = urlOrHost.includes("://")
+      ? new URL(urlOrHost).hostname
+      : urlOrHost.split(":")[0]
+    return hostname.endsWith(".vercel.app")
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Returns the canonical base URL for links in emails, callbacks, and redirects.
+ * Refuses stale `.vercel.app` env values in production so links always point
+ * to the custom domain.
+ */
+export function getAppUrl(): string {
+  const raw = (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "")
+
+  if (!raw) return CANONICAL_APP_URL
+
+  const isProdServer =
+    typeof window === "undefined" && process.env.VERCEL_ENV === "production"
+  const isProdBrowser =
+    typeof window !== "undefined" &&
+    !window.location.hostname.endsWith(".vercel.app") &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+
+  if ((isProdServer || isProdBrowser) && isVercelHost(raw)) {
+    return CANONICAL_APP_URL
+  }
+
+  return raw
+}
+
+/**
+ * Resolves a safe origin from an incoming request URL, mapping production
+ * `.vercel.app` deployment hosts to the canonical custom domain.
+ */
+export function getCanonicalOrigin(requestUrl: string): string {
+  const { origin, hostname } = new URL(requestUrl)
+  if (process.env.VERCEL_ENV === "production" && hostname.endsWith(".vercel.app")) {
+    return CANONICAL_APP_URL
+  }
+  return origin
+}
+
+/**
+ * Browser-side origin for Supabase OAuth / email verification / reset links.
+ * Never uses the legacy production `.vercel.app` alias.
+ */
+export function getAuthOrigin(): string {
+  if (typeof window === "undefined") return CANONICAL_APP_URL
+  if (window.location.hostname === "houseplug-ei5h.vercel.app") {
+    return CANONICAL_APP_URL
+  }
+  return window.location.origin
+}
+
 export function formatDate(date: string | Date): string {
   return new Date(date).toLocaleDateString("en-NG", {
     day: "numeric",

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache"
 import { sendAdminNotification } from "@/lib/email"
 import { cleanupListingMedia } from "@/lib/storage"
 import { logAdminAction } from "@/lib/audit"
+import { getAppUrl } from "@/lib/utils"
 
 /**
  * Server action wrapper around logAdminAction so client components can call it
@@ -41,7 +42,6 @@ export async function logAdminActionClient(params: {
   }
 }
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://houseplug.ng"
 
 export async function submitReview(formData: FormData) {
   const supabase = createClient()
@@ -230,7 +230,7 @@ export async function notifyAdminsNewListing(listingId: string) {
     await sendAdminNotification(
       "New Listing Pending Approval",
       `${name} submitted a listing: "${listing.title}" in ${listing.area}. Review and approve or reject.`,
-      `${APP_URL}/admin/listings`,
+      `${getAppUrl()}/admin/listings`,
       "Review Listing"
     )
   } catch (error) {
@@ -260,7 +260,7 @@ export async function notifyAdminsVerificationSubmitted() {
     await sendAdminNotification(
       "New Verification Submission",
       `${name} submitted documents for verification. Review their ID and property docs.`,
-      `${APP_URL}/admin/verification`,
+      `${getAppUrl()}/admin/verification`,
       "Review Verification"
     )
   } catch (error) {

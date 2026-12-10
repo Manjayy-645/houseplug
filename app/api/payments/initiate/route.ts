@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { initializePaystackTransaction, getPlanPrices } from "@/lib/paystack";
 import { NEW_PAYMENTS_AVAILABLE } from "@/lib/payment-availability";
+import { getAppUrl } from "@/lib/utils";
 
 export async function POST(request: Request) {
   // The current merchant account cannot accept new charges. Keep callbacks,
@@ -154,7 +155,7 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
-  const appUrl = rawAppUrl.replace(/\/+$/, "");
+  const appUrl = getAppUrl();
   const callback_url = `${appUrl}/api/payments/callback`;
 
   try {

@@ -1,7 +1,27 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
+import { CANONICAL_APP_URL } from "@/lib/utils"
 
 export async function middleware(request: NextRequest) {
+  // Redirect production `.vercel.app` hosts (e.g. houseplug-ei5h.vercel.app)
+  // to the canonical custom domain before any auth/session or route checks run.
+  const host = (
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host") ||
+    request.nextUrl.hostname ||
+    ""
+  )
+    .split(":")[0]
+    .toLowerCase()
+
+  if (process.env.VERCEL_ENV === "production" && host.endsWith(".vercel.app")) {
+    const target = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      CANONICAL_APP_URL
+    )
+    return NextResponse.redirect(target, 308)
+  }
+
   if (
     /^\/listing\/[^/]+$/.test(request.nextUrl.pathname) &&
     !/^\/listing\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(request.nextUrl.pathname)

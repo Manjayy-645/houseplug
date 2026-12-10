@@ -3,6 +3,7 @@ import { assertPaymentMatches } from "@/lib/payment-schema";
 
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { sendAdminNotification } from "./email";
+import { getAppUrl } from "./utils";
 
 export async function processSuccessfulPayment(transaction: any) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -240,7 +241,7 @@ export async function processSuccessfulPayment(transaction: any) {
       await sendAdminNotification(
         "New Verification Submission",
         "A landlord/agent has paid and submitted documents for verification. Review their ID and property docs.",
-        `${process.env.NEXT_PUBLIC_APP_URL || "https://houseplug.ng"}/admin/verification`,
+        `${getAppUrl()}/admin/verification`,
         "Review Verification",
       );
     }

@@ -6,6 +6,7 @@ import { User, Home, Wrench, ChevronLeft, Mail, Eye, EyeOff, Loader2 } from "luc
 import { createClient } from "@/lib/supabase/client"
 import { GoogleIcon } from "@/components/auth/google-icon"
 import { safeReturnPath } from "@/lib/safe-return"
+import { getAuthOrigin } from "@/lib/utils"
 
 type SignupStep = "role" | "method" | "details" | "confirm"
 type Role = "student" | "landlord" | "agent" | "service_provider"
@@ -113,7 +114,7 @@ export default function SignupPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?source=signup&role=${actualRole}${intentParam}`,
+        redirectTo: `${getAuthOrigin()}/auth/callback?source=signup&role=${actualRole}${intentParam}`,
         queryParams: { access_type: "offline", prompt: "consent" },
       },
     })
@@ -159,7 +160,7 @@ export default function SignupPage() {
           ndpa_consent_at: new Date().toISOString(),
           marketing_opt_in: marketingOptIn
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${getAuthOrigin()}/auth/callback`,
       },
     })
     setLoading(false)
@@ -182,7 +183,7 @@ export default function SignupPage() {
     await supabase.auth.resend({
       type: "signup",
       email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { emailRedirectTo: `${getAuthOrigin()}/auth/callback` },
     })
     setResendCooldown(60)
   }

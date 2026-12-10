@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { getAppUrl } from '@/lib/utils'
 
 export async function POST(request: Request) {
   const supabase = createClient()
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
             <li><strong>Type:</strong> ${appealType}</li>
             <li><strong>Message:</strong> ${appealMessage}</li>
           </ul>
-          <p><a href="https://houseplug.ng/admin/listings?status=appeals">Review it in the Admin Panel</a></p>`
+          <p><a href="${getAppUrl()}/admin/listings?status=appeals">Review it in the Admin Panel</a></p>`
       })
     } catch (e) {
       console.error("Failed to send admin notification email", e)

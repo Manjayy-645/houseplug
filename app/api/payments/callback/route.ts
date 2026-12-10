@@ -3,17 +3,19 @@ import { NextResponse } from "next/server";
 import { verifyPaystackTransaction } from "@/lib/paystack";
 import { processSuccessfulPayment } from "@/lib/billing";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { getAppUrl, getCanonicalOrigin } from "@/lib/utils";
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
   const rawReference =
     searchParams.get("reference") || searchParams.get("trxref");
   const reference = rawReference ? rawReference.trim() : null;
 
   console.log("[CALLBACK] Reference received:", reference);
 
-  const rawBase = process.env.NEXT_PUBLIC_APP_URL || origin;
-  const base = rawBase.replace(/\/+$/, "");
+  const base = process.env.NEXT_PUBLIC_APP_URL
+    ? getAppUrl()
+    : getCanonicalOrigin(request.url);
 
   if (!reference) {
     console.error("[CALLBACK] No reference in URL");

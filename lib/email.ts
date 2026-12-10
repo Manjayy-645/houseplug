@@ -1,5 +1,6 @@
 import { Resend } from "resend"
 import { createClient as createAdminClient } from "@supabase/supabase-js"
+import { getAppUrl } from "@/lib/utils"
 
 const EMAIL_FROM = process.env.EMAIL_FROM || "HousePlug <noreply@send.houseplug.ng>"
 
@@ -144,7 +145,7 @@ export async function sendListingStatusEmail({
   listingId: string,
   rejectionReason?: string
 }): Promise<void> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://houseplug.ng'
+  const baseUrl = getAppUrl()
 
   const subject = status === 'approved'
     ? `Your listing is live on HousePlug!`
@@ -198,7 +199,7 @@ export async function sendVerificationStatusEmail({
   status: 'verified' | 'rejected',
   rejectionReason?: string
 }): Promise<void> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://houseplug.ng'
+  const baseUrl = getAppUrl()
   const firstName = landlordName.split(' ')[0]
 
   const subject = status === 'verified'
@@ -262,7 +263,7 @@ export async function sendWelcomeEmail({
   fullName: string,
   role: 'student' | 'landlord' | 'agent'
 }): Promise<void> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://houseplug.ng'
+  const baseUrl = getAppUrl()
   const firstName = fullName.split(' ')[0]
 
   const subject = `Welcome to HousePlug, ${firstName}!`
@@ -365,7 +366,7 @@ export async function sendLandlordAnalyticsEmail({
     activeListings: number
   }
 }): Promise<void> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://houseplug.ng'
+  const baseUrl = getAppUrl()
   const firstName = fullName.split(' ')[0]
 
   const subject = `Your weekly HousePlug performance report`
@@ -448,7 +449,7 @@ export async function notifyAdminNewUser(fullName: string, email: string, role: 
         </tr>
       </table>
     `,
-    `${process.env.NEXT_PUBLIC_SITE_URL || 'https://houseplug.ng'}/admin/users`,
+    `${getAppUrl()}/admin/users`,
     "View in Admin Panel"
   )
 }
@@ -466,7 +467,7 @@ export async function sendNewReviewEmail({
   reviewText?: string,
   listingId: string,
 }): Promise<void> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://houseplug.ng'
+  const baseUrl = getAppUrl()
   const subject = "New review on your HousePlug listing"
   
   const stars = Array(rating).fill('⭐').join('')
@@ -505,7 +506,7 @@ export async function sendRoommateMatchEmail({
   studentName: string,
   matchesCount: number
 }): Promise<void> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://houseplug.ng'
+  const baseUrl = getAppUrl()
   const subject = `You have ${matchesCount} suggested roommate${matchesCount > 1 ? 's' : ''} on HousePlug!`
   const message = `
     <div style="background-color:#F0FDF4; border-left:4px solid #22C55E; padding:16px 20px; border-radius:0 8px 8px 0; margin:0 0 28px;">

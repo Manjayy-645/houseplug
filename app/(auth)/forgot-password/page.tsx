@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { createClient } from "@/lib/supabase/client"
 import { ArrowLeft, Mail, CheckCircle2 } from "lucide-react"
+import { getAuthOrigin } from "@/lib/utils"
 
 const forgotPasswordSchema = z.object({
   email: z.string().email("Enter a valid email")
@@ -31,7 +32,7 @@ export default function ForgotPasswordPage() {
     const supabase = createClient()
     
     const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${getAuthOrigin()}/reset-password`,
     })
 
     if (error) {

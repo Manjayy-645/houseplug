@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { logAdminAction } from "@/lib/audit";
+import { getAppUrl } from "@/lib/utils";
 
 export async function POST(request: Request) {
   const supabase = createClient();
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
             from: "HousePlug <noreply@send.houseplug.ng>",
             to: targetUser.email,
             subject: "Your HousePlug account has been suspended",
-            html: `<p>Your account has been suspended.</p><p>Reason: ${reason}</p><p>If you believe this is a mistake, you can <a href="https://houseplug.ng/appeal">submit an appeal</a>.</p>`,
+            html: `<p>Your account has been suspended.</p><p>Reason: ${reason}</p><p>If you believe this is a mistake, you can <a href="${getAppUrl()}/appeal">submit an appeal</a>.</p>`,
           });
         } catch (e) {
           console.error("Failed to send ban email", e);

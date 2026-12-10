@@ -12,6 +12,7 @@ import { AiDescribeButton } from "@/components/listing/ai-describe-button"
 import { notifyAdminsNewListing, logAdminActionClient } from "@/app/actions"
 import { uploadVideo, getSafariCompatibleVideoUrl } from "@/lib/cloudinary"
 import { compressImage } from "@/lib/image-compress"
+import { getAppUrl } from "@/lib/utils"
 
 type AgentFeeType = "none" | "fixed" | "negotiable"
 
@@ -278,7 +279,7 @@ export function AdminListingForm({
 
       // SMS notification — fire to our API route (best-effort)
       if (forUserPhone) {
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://houseplug.ng"
+        const appUrl = getAppUrl()
         void fetch("/api/sms/notify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

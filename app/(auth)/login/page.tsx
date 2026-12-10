@@ -6,6 +6,7 @@ import { ChevronLeft, Mail, Eye, EyeOff, Loader2 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { GoogleIcon } from "@/components/auth/google-icon"
 import { safeReturnPath } from "@/lib/safe-return"
+import { getAuthOrigin } from "@/lib/utils"
 
 type LoginStep = "email" | "password"
 
@@ -35,7 +36,7 @@ export default function LoginPage() {
     // simply log in and redirect by role.
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?source=login` },
+      options: { redirectTo: `${getAuthOrigin()}/auth/callback?source=login` },
     })
     if (error) setError("Failed to sign in with Google. Try again.")
   }
